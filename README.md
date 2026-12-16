@@ -83,7 +83,7 @@ To seed MongoDB with generated listings, run `npm run seed`.
 ## Tests and quality
 
 - **API tests** (Jest + Supertest against an in-memory MongoDB): sign-up, login, wrong password, list and fetch properties. Run with `npm run test:server`.
-- **ESLint + Prettier** across the monorepo, and **GitHub Actions CI** on Node 18 and 20.
+- **ESLint + Prettier** across the monorepo, and **GitHub Actions CI** on Node 20 and 22.
 
 ## Credits
 
