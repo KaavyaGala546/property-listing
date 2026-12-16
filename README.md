@@ -1,184 +1,92 @@
-# Property Listing Platform (Full-Stack Real Estate System)
+<div align="center">
 
-> Full-stack web application for discovering, filtering, and managing property listings with a scalable backend architecture.
+# Plush Abodes: Property Listing Platform
 
----
+**A full-stack real-estate app.** Search and filter listings, switch between a grid and an interactive map, save favourites, and get recommendations based on what you saved.
 
-## 🚀 Key Features
+![Next.js](https://img.shields.io/badge/Next.js_15-000000?logo=nextdotjs&logoColor=white)
+![React](https://img.shields.io/badge/React_19-20232A?logo=react&logoColor=61DAFB)
+![Tailwind](https://img.shields.io/badge/Tailwind_4-06B6D4?logo=tailwindcss&logoColor=white)
+![Express](https://img.shields.io/badge/Express-000000?logo=express&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-47A248?logo=mongodb&logoColor=white)
+![Leaflet](https://img.shields.io/badge/Leaflet-199900?logo=leaflet&logoColor=white)
+![Jest](https://img.shields.io/badge/Jest-C21325?logo=jest&logoColor=white)
+[![CI](https://github.com/KaavyaGala546/property-listing/actions/workflows/main.yml/badge.svg)](https://github.com/KaavyaGala546/property-listing/actions/workflows/main.yml)
 
-- Explore property listings through a dynamic, responsive interface  
-- Filter properties based on user preferences for faster discovery  
-- Secure authentication system for controlled user access  
-- Efficient backend APIs for handling property data and queries  
-- Smooth user experience with responsive frontend design   
-- User authentication and secure access control  
-- Responsive UI for smooth user experience  
-- Backend APIs for efficient data handling  
+<img src="docs/home.gif" alt="Scrolling through the Plush Abodes landing page" width="860">
 
----
-
-## 🚀 Key Impact
-
-- Enables faster property discovery compared to manual browsing  
-- Handles structured property data with efficient API design  
-- Simulates real-world full-stack application architecture
+</div>
 
 ---
 
-## 📸 Preview
+## Features
 
-<p align="center">
-  <img src="assets/screenshots/homepage.png" width="30%"/>
-  <img src="assets/screenshots/property_library.png" width="30%"/>
-  <img src="assets/screenshots/book_a_call.png" width="30%"/>
-</p>
+- **Search and filters:** keyword, location, type (sale / rent / investment), bedrooms and price range, all synced to the URL so results can be shared.
+- **Grid or map:** a paginated card grid, or a Leaflet map with a marker per listing that fits its bounds to the results.
+- **Property pages** with a gallery, key facts, description and features.
+- **Accounts:** sign up and log in with bcrypt-hashed passwords and JWT sessions.
+- **Saved properties** per user.
+- **Recommendations** from your saved listings: other properties of the same type or in the same locations, topped up with other listings when there are few matches.
+- **Mock mode:** `DB_MOCK_MODE=true` runs the whole app without MongoDB, using bundled sample data.
 
----
+## Screenshots
 
-## 🧠 Overview
+<table>
+<tr>
+<td width="50%"><img src="docs/grid.jpg" alt="Listings grid with search and filters"><br><sub><b>Listings</b>: search, filters and a paginated grid</sub></td>
+<td width="50%"><img src="docs/map.jpg" alt="Listings on a map"><br><sub><b>Map view</b>: every result as a marker</sub></td>
+</tr>
+<tr>
+<td colspan="2"><img src="docs/detail.jpg" alt="Property detail page"><br><sub><b>Property page</b>: gallery, facts and features</sub></td>
+</tr>
+</table>
 
-This project is a full-stack property discovery platform designed to simulate real-world real estate applications.
+<sub>Listings shown are generated sample data.</sub>
 
-It enables users to:
-- Browse available properties  
-- Filter listings based on preferences  
-- Interact with a responsive and dynamic interface  
+## Architecture
 
-The system is built with a focus on **clean architecture, scalability, and real-world usability**, rather than just basic CRUD functionality.
+```
+client/  Next.js 15 (App Router) + Tailwind
+  app/            landing, /properties, /properties/[id], /auth, /profile
+  components/     search, filters, property cards, map (react-leaflet), recommendations
+  services/api.js fetch wrapper for the API
+        │  REST (JWT in Authorization header)
+        ▼
+server/  Express + Mongoose
+  routes/ → controllers/ → models/ (User, Property, Cart)
+  GET  /api/properties           list, filter, paginate
+  GET  /api/properties/:id
+  POST /api/auth/signup | /login, GET /api/auth/me
+  GET|POST|DELETE /api/cart       saved properties
+  GET  /api/recommendations       based on saved properties
+```
 
----
+## Run it locally
 
-## ⚙️ System Architecture
+```bash
+git clone https://github.com/KaavyaGala546/property-listing.git
+cd property-listing
+npm run install:all
 
-    Frontend (React)
-            │
-            ▼
-    API Layer (Node.js / Express)
-            │
-            ▼
-    Database (MongoDB)
-            │
-            ▼
-    Authentication Layer (JWT-based)
+# API: copy the env file, then either point MONGO_URI at MongoDB or set DB_MOCK_MODE=true
+cp server/.env.example server/.env
+npm run dev:server      # http://localhost:5005
 
----
+# Web (second terminal)
+npm run dev:client      # http://localhost:3000
+```
 
-## 🔍 Core Functionality
+To seed MongoDB with generated listings, run `npm run seed`.
 
-### 🖥 Frontend
-- Built using React for dynamic UI  
-- Component-based architecture for scalability  
-- Handles user interactions and state management  
+## Tests and quality
 
-### ⚙️ Backend
-- RESTful APIs using Express  
-- Handles routing, business logic, and data flow  
-- Structured for modular and maintainable code  
+- **API tests** (Jest + Supertest against an in-memory MongoDB): sign-up, login, wrong password, list and fetch properties. Run with `npm run test:server`.
+- **ESLint + Prettier** across the monorepo, and **GitHub Actions CI** on Node 18 and 20.
 
-### 🗄 Database
-- MongoDB for flexible data storage  
-- Designed to handle structured property data  
-- Enables efficient querying and filtering  
+## Credits
 
-### 🔐 Authentication
-- Secure user authentication system  
-- Enables controlled access to features  
+The original app was started by [@underxcore](https://github.com/underxcore). [Kaavya Gala](https://github.com/KaavyaGala546) added pagination, the controller/service restructure, saved-property recommendations, the map view, the test suite, CI and the tooling.
 
----
+## License
 
-## 📊 Example Workflow
-
-**User Action**
-- User searches or filters properties  
-
-**System Processing**
-- Request sent to backend API  
-- Data fetched from database  
-- Results filtered and returned  
-
-**Output**
-- Filtered property listings displayed dynamically  
-
----
-
-## 🛠 Tech Stack
-
-**Frontend**
-- React
-- JavaScript / TypeScript
-- HTML / CSS
-
-**Backend**
-- Node.js
-- Express
-
-**Database**
-- MongoDB
-
----
-
-## 🎯 Design Focus
-
-- Build **scalable full-stack systems**, not just UI  
-- Maintain **clean separation between frontend and backend**  
-- Ensure **efficient data flow and API structure**  
-- Focus on **real-world application behavior**  
-
----
-
-## 📁 Project Structure
-
-    property-listing/
-    ├── client/
-    ├── server/
-    │   ├── routes/
-    │   ├── controllers/
-    │   ├── models/
-    ├── package.json
-
----
-
-## ⚙️ Local Setup
-
-    git clone https://github.com/KaavyaGala546/property-listing.git
-    cd property-listing
-
-    # Install dependencies
-    npm install
-
-    # Run frontend & backend
-    npm run dev
-
----
-
-## 🚧 Limitations
-
-- Basic filtering capabilities (can be expanded further)  
-- No advanced search or recommendation system yet  
-- UI can be extended with richer interactions  
-
----
-
-## 🚀 Future Improvements
-
-- Advanced filtering and search system  
-- Saved listings / user preferences  
-- Image upload and media handling  
-- Map-based property visualization  
-- Performance optimizations  
-
----
-
-## 👨‍💻 Author
-
-**Kaavya Gala**  
-Full Stack Developer  
-
-GitHub: https://github.com/KaavyaGala546  
-
----
-
-## 💡 Final Note
-
-This project focuses on building a **real-world full-stack system** —  
-not just a frontend interface, but a complete application with backend logic, database design, and user interaction.
+MIT, see [LICENSE](LICENSE).

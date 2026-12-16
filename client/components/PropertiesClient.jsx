@@ -5,9 +5,9 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import Navbar from './navbar';
 import Footer from './footer';
 import dynamic from 'next/dynamic';
-import PropertiesList from './PropertiesList';
+import PropertyCard from './properties/PropertyCard';
 import PropertySearch from './PropertySearch';
-import Recommendations from './Recommendations';
+import Recommendations from './recommendations/Recommendations';
 
 // Dynamically import MapView to avoid SSR issues with Leaflet
 const MapView = dynamic(() => import('./map/MapView'), { 
@@ -192,6 +192,35 @@ export default function PropertiesPage() {
           </div>
         ) : (
           <>
+            {filteredProperties.length > 0 && (
+              <div className="flex justify-end mb-4 gap-2" role="group" aria-label="View mode">
+                {['grid', 'map'].map((mode) => (
+                  <button
+                    key={mode}
+                    onClick={() => setViewMode(mode)}
+                    aria-pressed={viewMode === mode}
+                    className={`px-4 py-2 rounded-lg font-medium capitalize ${viewMode === mode ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}
+                  >
+                    {mode}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {/* Properties: grid or map */}
+            {filteredProperties.length > 0 ? (
+              viewMode === 'map' ? (
+                <div className="mb-8">
+                  <MapView properties={filteredProperties.filter((p) => p.coordinates)} />
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-8">
+                  {filteredProperties.map((property) => (
+                    <PropertyCard key={property.id || property._id} property={property} />
+                  ))}
+                </div>
+              )
+            ) : (
               <div className="text-center py-16">
                 <p className="text-xl text-gray-500 mb-4">
                   No properties found matching your criteria

@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { User, Mail, Calendar, LogOut, Settings, Home, Heart, Trash2 } from 'lucide-react';
 
-import { api } from '../services/api';
+import { api } from '../../services/api';
 
 export default function ProfilePage() {
   const router = useRouter();
