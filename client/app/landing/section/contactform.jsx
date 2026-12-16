@@ -19,8 +19,8 @@ const ContactForm = () => {
       </h1>
 
       <p className="mt-4 max-w-xl text-center text-lg font-light">
-        Have questions or ready to take the next step? Whether you're looking to buy, rent, or
-        invest, our team is here to guide you every step of the way. Let's turn your property goals
+        Have questions or ready to take the next step? Whether you&apos;re looking to buy, rent, or
+        invest, our team is here to guide you every step of the way. Let&apos;s turn your property goals
         into reality.
       </p>
 

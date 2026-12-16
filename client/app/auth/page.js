@@ -73,7 +73,9 @@ function AuthPageInner() {
         try {
           if (remember) localStorage.setItem('token', data.token);
           else sessionStorage.setItem('token', data.token);
-        } catch {}
+        } catch {
+          // storage can be unavailable (private mode); the session still works
+        }
       }
       setSuccess(mode === 'login' ? 'Logged in successfully' : 'Account created successfully');
       setTimeout(() => router.push(next), 500);
