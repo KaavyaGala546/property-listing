@@ -1,8 +1,10 @@
 <div align="center">
 
-# Plush Abodes: Property Listing Platform
+# Plush Abodes
 
-**A full-stack real-estate app.** Search and filter listings, switch between a grid and an interactive map, save favourites, and get recommendations based on what you saved.
+**A full-stack real-estate listings platform**
+
+Search and filter listings, switch between a grid and an interactive map, save properties to an account, and receive recommendations based on what you saved.
 
 ![Next.js](https://img.shields.io/badge/Next.js_15-000000?logo=nextdotjs&logoColor=white)
 ![React](https://img.shields.io/badge/React_19-20232A?logo=react&logoColor=61DAFB)
@@ -13,7 +15,7 @@
 ![Jest](https://img.shields.io/badge/Jest-C21325?logo=jest&logoColor=white)
 [![CI](https://github.com/KaavyaGala546/property-listing/actions/workflows/main.yml/badge.svg)](https://github.com/KaavyaGala546/property-listing/actions/workflows/main.yml)
 
-**[Live demo](https://property-listing-amber.vercel.app)** · <sub>the API runs on a free Render instance, so the first load can take ~30 s</sub>
+**[Live demo](https://property-listing-amber.vercel.app)** · <sub>the API runs on a free Render instance, so the first load can take about 30 seconds</sub>
 
 <img src="docs/home.gif" alt="Scrolling through the Plush Abodes landing page" width="860">
 
@@ -21,15 +23,86 @@
 
 ---
 
+## Contents
+
+- [Features](#features)
+- [Architecture](#architecture)
+- [Recommendation logic](#recommendation-logic)
+- [API](#api)
+- [Screenshots](#screenshots)
+- [Getting started](#getting-started)
+- [Testing and quality](#testing-and-quality)
+- [Project structure](#project-structure)
+- [Credits](#credits)
+
 ## Features
 
-- **Search and filters:** keyword, location, type (sale / rent / investment), bedrooms and price range, all synced to the URL so results can be shared.
-- **Grid or map:** a paginated card grid, or a Leaflet map with a marker per listing that fits its bounds to the results.
-- **Property pages** with a gallery, key facts, description and features.
-- **Accounts:** sign up and log in with bcrypt-hashed passwords and JWT sessions.
-- **Saved properties** per user.
-- **Recommendations** from your saved listings: other properties of the same type or in the same locations, topped up with other listings when there are few matches.
-- **Mock mode:** `DB_MOCK_MODE=true` runs the whole app without MongoDB, using bundled sample data.
+| Feature | Details |
+|---|---|
+| **Search and filters** | Keyword, location, listing type (sale, rent, investment), bedrooms and price range. Filters live in the URL, so any result set can be shared. |
+| **Grid and map views** | A paginated card grid, or a Leaflet map with one marker per listing that fits its bounds to the current results. |
+| **Property pages** | Image gallery, key facts, description and feature tags. |
+| **Accounts** | Sign-up and login with bcrypt-hashed passwords and JWT sessions. |
+| **Saved properties** | A per-user shortlist stored in MongoDB. |
+| **Recommendations** | Suggestions derived from the shortlist (see below). |
+| **Mock mode** | `DB_MOCK_MODE=true` runs the whole application without MongoDB, using bundled sample data. |
+
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph Client["Client: Next.js 15 App Router (Vercel)"]
+        PAGES["Pages<br/>landing, properties, property detail,<br/>auth, profile"]
+        COMP["Components<br/>search, filters, cards,<br/>map (react-leaflet), recommendations"]
+        SVC["services/api.js<br/>fetch wrapper"]
+        PAGES --> COMP --> SVC
+    end
+
+    subgraph Server["API: Express (Render)"]
+        MW["auth middleware<br/>JWT verification"]
+        ROUTES["routes"]
+        CTRL["controllers<br/>properties, auth, cart,<br/>recommendations"]
+        MODELS["Mongoose models<br/>User, Property, Cart"]
+        ROUTES --> MW --> CTRL --> MODELS
+    end
+
+    DB[("MongoDB")]
+    TILES["OpenStreetMap tiles"]
+
+    SVC -- "REST + Bearer token" --> ROUTES
+    MODELS --> DB
+    COMP -. map tiles .-> TILES
+```
+
+## Recommendation logic
+
+Recommendations are content-based and explainable: they come from the attributes of properties the user has already saved.
+
+```mermaid
+flowchart TD
+    A["GET /api/recommendations"] --> B{"Signed in with<br/>saved properties?"}
+    B -- yes --> C["Collect the types and locations<br/>of saved properties"]
+    C --> D["Find unsaved listings that share<br/>a type or a location (max 6)"]
+    B -- no --> E
+    D --> E{"Fewer than 3 results?"}
+    E -- yes --> F["Top up with the newest listings"]
+    E -- no --> G["Return results"]
+    F --> G
+```
+
+## API
+
+| Method | Endpoint | Auth | Purpose |
+|---|---|---|---|
+| `GET` | `/api/properties` | | List with filters and pagination |
+| `GET` | `/api/properties/:id` | | Single property |
+| `POST` | `/api/auth/signup` | | Create an account |
+| `POST` | `/api/auth/login` | | Obtain a JWT |
+| `GET` | `/api/auth/me` | JWT | Current user |
+| `GET` | `/api/cart` | JWT | Saved properties |
+| `POST` | `/api/cart` | JWT | Save a property |
+| `DELETE` | `/api/cart/:propertyId` | JWT | Remove a saved property |
+| `GET` | `/api/recommendations` | JWT | Personalised suggestions |
 
 ## Screenshots
 
@@ -45,50 +118,53 @@
 
 <sub>Listings shown are generated sample data.</sub>
 
-## Architecture
+## Getting started
 
-```
-client/  Next.js 15 (App Router) + Tailwind
-  app/            landing, /properties, /properties/[id], /auth, /profile
-  components/     search, filters, property cards, map (react-leaflet), recommendations
-  services/api.js fetch wrapper for the API
-        │  REST (JWT in Authorization header)
-        ▼
-server/  Express + Mongoose
-  routes/ → controllers/ → models/ (User, Property, Cart)
-  GET  /api/properties           list, filter, paginate
-  GET  /api/properties/:id
-  POST /api/auth/signup | /login, GET /api/auth/me
-  GET|POST|DELETE /api/cart       saved properties
-  GET  /api/recommendations       based on saved properties
-```
-
-## Run it locally
+**Requirements:** Node 20 or later. MongoDB is optional thanks to mock mode.
 
 ```bash
 git clone https://github.com/KaavyaGala546/property-listing.git
 cd property-listing
 npm run install:all
 
-# API: copy the env file, then either point MONGO_URI at MongoDB or set DB_MOCK_MODE=true
+# API: point MONGO_URI at MongoDB, or set DB_MOCK_MODE=true
 cp server/.env.example server/.env
 npm run dev:server      # http://localhost:5005
 
-# Web (second terminal)
+# Web, in a second terminal
 npm run dev:client      # http://localhost:3000
 ```
 
 To seed MongoDB with generated listings, run `npm run seed`.
 
-## Tests and quality
+## Testing and quality
 
-- **API tests** (Jest + Supertest against an in-memory MongoDB): sign-up, login, wrong password, list and fetch properties. Run with `npm run test:server`.
-- **ESLint + Prettier** across the monorepo, and **GitHub Actions CI** on Node 20 and 22.
+| Check | Tooling |
+|---|---|
+| API tests | Jest and Supertest against an in-memory MongoDB: sign-up, login, rejected password, list and fetch properties. Run with `npm run test:server`. |
+| Static analysis | ESLint and Prettier across the monorepo |
+| Continuous integration | GitHub Actions on Node 20 and 22: install, lint, test |
+
+## Project structure
+
+```
+client/
+  app/              App Router pages: landing, properties, properties/[id], auth, profile
+  components/       search, filters, property cards, map, recommendations
+  services/api.js   API client
+server/
+  routes/           Express routers
+  controllers/      request handling and business logic
+  models/           Mongoose schemas: User, Property, Cart
+  middleware/       JWT authentication
+  scripts/          seed and listing generator
+  tests/            Jest + Supertest
+```
 
 ## Credits
 
-The original app was started by [@underxcore](https://github.com/underxcore). [Kaavya Gala](https://github.com/KaavyaGala546) added pagination, the controller/service restructure, saved-property recommendations, the map view, the test suite, CI and the tooling.
+The original application was started by [@underxcore](https://github.com/underxcore). [Kaavya Gala](https://github.com/KaavyaGala546) added pagination, the controller and service restructure, saved-property recommendations, the map view, the test suite, CI and tooling.
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
