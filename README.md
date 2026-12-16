@@ -13,6 +13,8 @@
 ![Jest](https://img.shields.io/badge/Jest-C21325?logo=jest&logoColor=white)
 [![CI](https://github.com/KaavyaGala546/property-listing/actions/workflows/main.yml/badge.svg)](https://github.com/KaavyaGala546/property-listing/actions/workflows/main.yml)
 
+**[Live demo](https://property-listing-amber.vercel.app)** · <sub>the API runs on a free Render instance, so the first load can take ~30 s</sub>
+
 <img src="docs/home.gif" alt="Scrolling through the Plush Abodes landing page" width="860">
 
 </div>
